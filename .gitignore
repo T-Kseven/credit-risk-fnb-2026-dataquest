@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
+
+# FNB DataQuest 2026 source data is not redistributed with this project.
+/train.csv
+/test.csv
+/loan_book.csv
