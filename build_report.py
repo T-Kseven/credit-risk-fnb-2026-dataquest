@@ -309,7 +309,7 @@ def _add_research_slide(presentation) -> None:
     _add_slide_header(
         slide,
         "08  /  RESEARCH & INTERPRETATION",
-        "A transparent model still needs careful feature design.",
+        "I chose logistic regression; feature design still matters.",
         "09 / 10",
     )
 
@@ -342,7 +342,7 @@ def _add_research_slide(presentation) -> None:
     )
     _add_textbox(
         slide,
-        "The log-odds are additive in the engineered inputs. Coefficients are inspectable; nonlinear models can capture more complex patterns but are less directly transparent.",
+        "The model adds the engineered inputs in log-odds space. I can inspect its coefficients; more flexible models can find complex patterns but are harder to explain.",
         0.98,
         3.52,
         3.28,
@@ -375,7 +375,7 @@ def _add_research_slide(presentation) -> None:
     )
     _add_textbox(
         slide,
-        "These grouped summaries help describe univariate separation. Here they are EDA diagnostics only—not target-derived model encodings or automatic feature-selection rules.",
+        "I use WoE and IV to explore one feature at a time. They are not model encodings or automatic feature-selection rules in this project.",
         5.02,
         3.65,
         3.28,
@@ -408,7 +408,7 @@ def _add_research_slide(presentation) -> None:
     )
     _add_textbox(
         slide,
-        "AUC and Gini do not depend on the chosen cutoff. Precision, recall, F1 and accuracy do; accuracy alone can conceal missed defaults in an imbalanced portfolio.",
+        "AUC and Gini describe ranking across cutoffs. Precision, recall, F1 and accuracy change with the cutoff; accuracy can hide missed defaults.",
         9.06,
         3.82,
         3.28,
@@ -419,7 +419,7 @@ def _add_research_slide(presentation) -> None:
 
     _add_textbox(
         slide,
-        "Governance: age, region, housing and digital-access variables warrant proxy and fairness review. Simulated associations are not causal findings or evidence of regulatory compliance.",
+        "Before any real-world use, I would review age, region, housing and digital-access features for proxy and fairness concerns. Simulated associations do not prove cause or fairness.",
         0.72,
         6.48,
         11.9,
@@ -436,7 +436,7 @@ def _add_equation_slide(presentation, coefficient_data: pd.DataFrame) -> None:
     _add_slide_header(
         slide,
         "09  /  FINAL LOGISTIC REGRESSION FORM",
-        "The exported model is a pipeline—not just a coefficient vector.",
+        "The model includes its preprocessing, not just its coefficients.",
         "10 / 10",
     )
 
@@ -467,7 +467,7 @@ def _add_equation_slide(presentation, coefficient_data: pd.DataFrame) -> None:
     )
     _add_textbox(
         slide,
-        "zⱼ(x) are the pipeline features: target-independent ratios and log1p transforms, numeric median imputation with missingness indicators, standard scaling, and one-hot categories. Inconsistent application date and weekday fields are excluded.",
+        "The pipeline builds target-independent ratios and log1p features, fills numeric gaps with training-set medians and missingness indicators, scales numeric inputs, and one-hot encodes categories. I left out the inconsistent date and weekday fields.",
         1.00,
         3.82,
         6.40,
@@ -524,7 +524,7 @@ def _add_equation_slide(presentation, coefficient_data: pd.DataFrame) -> None:
     )
     _add_textbox(
         slide,
-        "All fitted coefficients are in final_model_coefficients.csv; model.pkl contains the complete sklearn pipeline. Coefficients describe conditional model associations, not causal effects.",
+        "I saved all coefficients in final_model_coefficients.csv and the fitted pipeline in model.pkl. Coefficients describe model associations, not causes.",
         8.38,
         4.90,
         3.95,
@@ -795,9 +795,11 @@ def main() -> None:
             "TextBox 36",
         ): (
             f"{int(threshold_predictions.sum()):,} applicants flagged "
-            f"({threshold_metrics['flagged_share']:.1%}). AUC/Gini stay fixed "
-            "as the cutoff changes."
+            f"({threshold_metrics['flagged_share']:.1%}). Moving the cutoff "
+            "changes the flags, not AUC or Gini."
         ),
+        (1, "TextBox 2"): "The model ranks risk; the cutoff changes the decision count.",
+        (1, "TextBox 15"): "Default is the minority outcome in this dataset",
         (
             2,
             "TextBox 18",
@@ -807,15 +809,15 @@ def main() -> None:
             "TextBox 21",
         ): (
             f"Blank recency is unknown. "
-            f"{train_quality['varying_loan_amount_groups']:,} repeated IDs vary in "
-            "loan amount; one-row-per-applicant deduplication is an assumption."
+            f"{train_quality['varying_loan_amount_groups']:,} repeated IDs have "
+            "different loan amounts; keeping one row per applicant is my assumption."
         ),
         (
             2,
             "TextBox 22",
         ): (
-            f"ISO date/weekday match: {weekday_matches / weekday_rows:.1%}; "
-            "both fields excluded. "
+            f"Date and weekday match in {weekday_matches / weekday_rows:.1%} "
+            "of checked rows; I left both fields out. "
             + (
                 "loan_book.csv repeats train/test, not a third sample."
                 if loan_book_matches_splits
@@ -837,26 +839,23 @@ def main() -> None:
         (
             3,
             "TextBox 22",
-        ): "Log1p compresses financial tails without deleting high-income or high-loan applicants.",
+        ): "I used log1p to reduce financial skew while keeping high values.",
         (
             3,
             "TextBox 23",
-        ): "EDA includes grouped default rates and WoE/IV; those supervised summaries are not model encodings.",
+        ): "I use grouped default rates and WoE/IV in EDA, not as model encodings.",
         (
             4,
             "TextBox 33",
-        ): "Loan / annual income; log1p compresses financial tails; debt stress = DTI × utilization fraction.",
+        ): "I use loan-to-income and debt-stress ratios, plus log1p transforms to reduce financial skew.",
         (
             4,
             "TextBox 34",
-        ): "Missing recency stays unknown; the training-only median imputer and missingness indicator are fitted inside the pipeline.",
+        ): "I keep missing delinquency recency as unknown. The pipeline learns its median imputation and missingness indicator from training data.",
         (
             4,
             "TextBox 35",
-        ): (
-            "IDs, split marker and inconsistent date fields are excluded. "
-            "No target-derived WoE bins are fitted."
-        ),
+        ): "I exclude IDs, the split marker, and inconsistent date fields. WoE is not used to encode the model.",
         (
             5,
             "TextBox 9",
@@ -873,8 +872,8 @@ def main() -> None:
             "TextBox 30",
         ): (
             f"{int(threshold_predictions.sum()):,} applicants flagged "
-            f"({threshold_metrics['flagged_share']:.1%}). Threshold metrics are "
-            "policy-dependent, not intrinsic ranking metrics."
+            f"({threshold_metrics['flagged_share']:.1%}). These cutoff-based "
+            "results are not a lending-policy recommendation."
         ),
         (
             6,
@@ -888,25 +887,37 @@ def main() -> None:
             6,
             "TextBox 16",
         ): (
-            f"At 0.35 the app flags {int(threshold_predictions.sum()):,} test "
-            "applicants; moving the slider updates its metrics and decision preview."
+            f"At 0.35, {int(threshold_predictions.sum()):,} test applicants are "
+            "flagged. The app updates its counts and threshold metrics when I move the slider."
         ),
         (
             7,
             "TextBox 8",
         ): (
-            "• Temporal and out-of-period validation\n"
-            "• Probability calibration and stability checks\n"
-            "• Cost-based threshold and policy review\n"
-            "• Review age, region and housing proxies; human oversight"
+            "• Test on a later time period\n"
+            "• Check probability calibration and stability\n"
+            "• Set a cutoff using real business costs\n"
+            "• Review proxy features and keep human oversight"
         ),
         (
             7,
             "TextBox 11",
         ): (
-            "Sources: train.csv, test.csv, loan_book.csv; pipeline.py, app.py, "
-            "train_model.py and build_report.py."
+            "I used train.csv and test.csv for this analysis. The code is in "
+            "pipeline.py, app.py, train_model.py and build_report.py."
         ),
+        (2, "TextBox 2"): "I checked missing values and repeated applicants before fitting.",
+        (3, "TextBox 2"): "The group differences I found are descriptive, not causal.",
+        (4, "TextBox 2"): "I fitted preprocessing inside the training pipeline.",
+        (5, "TextBox 2"): (
+            f"At {THRESHOLD:.2f}, the model flags "
+            f"{int(threshold_predictions.sum()):,} applicants and catches "
+            f"{threshold_metrics['recall']:.1%} of defaults."
+        ),
+        (6, "TextBox 2"): "The slider changes the flags, not the fitted model.",
+        (6, "TextBox 14"): "Lower cutoffs catch more defaults but also flag more non-defaults. I have not set a lending policy.",
+        (7, "TextBox 2"): "What this model shows—and what I still need to check.",
+        (7, "TextBox 10"): "These results do not prove profit, causation, fairness, or a suitable approval policy. LightGBM is not the final model.",
     }
     for (slide_index, shape_name), text in text_updates.items():
         _set_named_text(slides[slide_index], shape_name, text)
@@ -955,16 +966,27 @@ def main() -> None:
             "TextBox 5",
             f"{slide_index + 1:02d} / 10",
         )
-    _add_textbox(
-        slides[7],
-        "08 / 10",
-        11.65,
-        7.10,
-        1.0,
-        0.20,
-        size=8,
-        color=COLORS["muted"],
-    )
+    conclusion_slide = slides[7]
+    page_labels = [
+        shape
+        for shape in conclusion_slide.shapes
+        if shape.has_text_frame and shape.text.strip() == "08 / 10"
+    ]
+    if page_labels:
+        _set_text(page_labels[0], "08 / 10")
+        for duplicate in page_labels[1:]:
+            conclusion_slide.shapes._spTree.remove(duplicate._element)
+    else:
+        _add_textbox(
+            conclusion_slide,
+            "08 / 10",
+            11.65,
+            7.10,
+            1.0,
+            0.20,
+            size=8,
+            color=COLORS["muted"],
+        )
 
     decision_table = next(
         shape.table for shape in slides[6].shapes if shape.has_table

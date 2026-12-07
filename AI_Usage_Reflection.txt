@@ -1,97 +1,66 @@
-# 5.4. AI Usage Reflection: DataQuest 2026
+# AI Usage Reflection: DataQuest 2026
 
-## 1. Introduction
-This section documents my use of generative AI (specifically, the DeepSeek and Gemini assistants) during the completion of this credit risk modelling project. The AI was used as a productivity and structuring tool, not as a substitute for critical thinking or domain judgement. AI was used responsibly as a co-writing and formatting assistant. All analytical decisions (feature engineering choices, cleaning strategies, model selection, threshold tuning, and final interpretation) were made by me. The AI did not perform any data analysis, generate any statistical outputs, or make any business decisions. The final report accurately reflects my own work and understanding of the credit risk modelling process.
+## How I used AI
 
----
+The project uses the simulated applicant data supplied for the FNB DataQuest
+2026 competition. The CSV files are included with the project for
+reproducibility; they are not real FNB customer records.
 
-## 2. Prompts Used
-The following prompts were submitted to the AI assistant throughout the project:
+I used DeepSeek and Gemini while working on the first version of the project.
+Later, I used Copilot, an AI assistant in VS Code, to review the code and data,
+work through the EDA and modelling changes, test the app, and update the
+presentation. I am listing this because AI helped with both writing and
+implementation; it was more than a spelling checker.
 
-### 2.1 Research and Concept Prompts
-- "Explain the difference between Generalised Linear Models and Non-Linear Models specifically for classification"
-- "What is the balance between interpretability and complexity in machine learning?"
-- "Explain Weight of Evidence and Information Value in credit modelling. Why are they useful?"
-- "List key classification metrics (Accuracy, AUC, Gini, Precision, Recall, F1) and their business meaning in lending"
-- "What features would a regulator disapprove of in a credit model even if data is simulated?"
+## What I asked for
 
-### 2.2 EDA Tool Development Prompts
-- "Help me build a Streamlit EDA tool with univariate explorer, bivariate explorer, and data quality report"
-- "How to calculate WOE and IV in Python for a credit dataset?"
-- "What visualisations are most useful for credit risk EDA?"
-- "How to handle missing values in the preprocessing pipeline?"
+My questions covered:
 
-### 2.3 Feature Engineering & Modelling Prompts
-- "What features would you engineer from loan application data for credit risk?"
-- "How to capture interaction effects in logistic regression without automation?"
-- "What transformations help capture U-shaped age patterns?"
-- "How to write the final logistic regression model in mathematical form?"
-- "How to interpret logistic regression coefficients as odds ratios?"
+- Logistic regression, non-linear classifiers, interpretability, and model
+  metrics.
+- Credit-risk concepts such as WoE and IV, and how to explain them.
+- An interactive Streamlit EDA tool and useful ways to compare applicant
+  groups.
+- Feature engineering, missing data, leakage-safe preprocessing, and model
+  evaluation.
+- Help organising the report and this reflection.
 
-### 2.4 Documentation & Reflection Prompts
-- "Help me structure an AI usage reflection section for my project"
-- "How to document feature engineering decisions for regulators?"
-- "Write a modelling summary covering these points..."
-- "Remove info speaking about regulators or it sounding like a task just keep info informative about machine learning..."
-- "Add these things to that text. Keep it as equations as for graphs not yet. I will add those slowly..."
+## Where AI helped
 
----
+AI helped me organise the research and report, explain equations in plain
+language, and improve the flow of the slides. Copilot also helped inspect the
+supplied data, identify data-quality issues, implement and review the EDA and
+scikit-learn pipeline, add tests, and refresh the report using the model
+outputs. That included checking repeated applicant IDs, missing delinquency
+recency, date/weekday mismatches, and whether `loan_book.csv` was an
+independent sample.
 
-## 3. Where AI Helped
-The AI provided valuable assistance in the following areas:
+## What I used and what I changed
 
-- **Formatting Consistency:** AI helped convert raw notes and bullet points into professionally structured report sections with clear headings and consistent formatting.
-- **Language and Readability:** AI improved sentence flow, corrected grammatical issues, and ensured technical terms were used appropriately without changing my original meaning.
-- **Structural Scaffolding:** The AI provided the initial multi-page Streamlit structure, which saved significant time in setting up the sidebar navigation and page routing.
-- **Equation Formatting:** AI converted plain-text logistic regression coefficients into a properly formatted mathematical representation of the linear predictor η.
-- **Time Efficiency:** AI significantly reduced the time spent on formatting and document organisation, allowing me to focus on analysis and interpretation.
+I kept logistic regression as the final model, as required by the project. I
+used the advice to fit preprocessing within the training pipeline, keep
+missing delinquency recency as unknown, and show how the decision cutoff
+changes the flagged volume and other threshold-based metrics.
 
----
+I checked the suggested findings against the data and code before including
+them. I kept WoE and IV in the EDA as descriptive summaries, not as
+target-derived model encodings. I also made the one-row-per-applicant choice
+explicit because some repeated IDs have different loan amounts. The 0.35
+cutoff is an example operating point, not a recommended lending policy.
 
-## 4. Suggestions Accepted
-The following suggestions from the AI were accepted and incorporated:
+## What I did not use
 
-- **Probability Transformation:** Adding a subsection after the logistic regression equation to clarify how probability is derived from logit(p).
-- **Interpretation Guidance:** Including notes beneath the final equation to explain the meaning of positive and negative coefficients for business stakeholders.
-- **Comparison to Baseline:** Including a subsection to explicitly quantify the performance lift (e.g., AUC/Gini improvement over baseline).
-- **Session State Management:** Adopting the suggestion to use `st.session_state` to prevent the model from retraining every time a widget was toggled.
-- **Dark Mode Integration:** Using professional Plotly styling (`plot_bgcolor="rgba(0,0,0,0)"`) to ensure the app looks professional.
+I did not replace logistic regression with a non-linear model. LightGBM is
+optional in the app as a challenger comparison only. I did not use automated
+feature selection or WoE as an automatic way to choose model features. I
+rejected suggestions when they did not fit the project constraints or were
+not supported by the data.
 
----
+## My responsibility
 
-## 5. What I Modified
-The following AI-generated content was modified before inclusion:
-
-- **Scope Clarification:** The introduction was edited to clarify that I focused on specific project tasks rather than the full optional scope.
-- **Coefficient Verification:** AI-generated coefficient values were verified against my original model output and corrected for transcription accuracy.
-- **Threshold Justification:** Language was adjusted to better reflect specific local credit market contexts (e.g., credit score references).
-- **Cleaning Philosophy:** Wording was adjusted to avoid overstating the statistical rigour of mean/median imputation.
-- **Pipeline Logic:** I modified the automatic trigger function to only retrain when `model.pkl` is absent, rather than on every boot.
-
----
-
-## 6. What I Rejected
-The following AI suggestions or outputs were rejected or not used:
-
-- **Full Business Dashboard:** The AI suggested a full dashboard; I rejected this to focus on the core modeling and EDA tasks as per my priorities.
-- **Complexity Suggestions:** Suggestions to use LightGBM, Neural Networks, or SMOTE were rejected to adhere to the "Logistic Regression only" and "Interpretability" constraints.
-- **Automated Selection:** Suggestions to use Recursive Feature Elimination (RFE) were rejected to maintain the requirement for clear business justification of features.
-- **Interaction Terms:** Suggestions to add specific interactions (like home_ownership and loan_purpose) were rejected after my EDA showed they were independent.
-- **Excessive Regularisation:** Initial suggestions to use L1/L2 regularisation by default were rejected in favour of a baseline model for maximum interpretability.
-
----
-
-## 7. Conclusion
-AI served as a valuable productivity tool throughout this project. It accelerated research, provided code structure, and suggested feature engineering approaches. However, all AI-generated content was critically evaluated, modified based on EDA findings, and rejected when inappropriate for project constraints. The final deliverables represent a collaboration where I provided domain knowledge, critical thinking, and judgment, while AI provided speed, structure, and suggestion generation.
-
-## 8. AI assistance in the reproducibility and presentation revision
-For this later revision, an AI assistant also inspected the project code and
-source data, reproduced the training and app workflows, measured data-quality
-issues, and helped update the EDA, leakage-safe preprocessing, tests, and slide
-generation. The verified checks included repeated applicant IDs with differing
-loan amounts, inconsistencies between recorded weekdays and ISO dates, missing
-data, and the independence of the train/test applicant IDs. The assistant also
-reran model training and refreshed the presentation from the resulting model
-outputs. These changes are analytical and implementation assistance; the
-applicant-level deduplication assumption and any real-world policy or fairness
-decision still require human review.
+AI saved time and helped me work through the code and explanations, but it can
+make mistakes. I reviewed the changes and checked the reported results against
+the project outputs. I am responsible for the final feature choices,
+assumptions, interpretation, and submission. The data are simulated, and
+these results are not evidence that the model is fair, profitable, or ready
+to make real lending decisions.

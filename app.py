@@ -6,30 +6,24 @@ import os
 import sys
 
 st.set_page_config(
-    page_title="DataQuest 2026: Scorecard Engine",
+    page_title="DataQuest 2026: Credit Risk",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# --- AUTOMATIC PIPELINE TRIGGER ---
+# Train the model on first run if no fitted artifact is available.
 def run_pipeline():
     if not os.path.exists("model.pkl"):
-        st.info("Artifacts not found. Running training pipeline...")
+        st.info("No fitted model found. Training one now...")
         try:
             subprocess.run([sys.executable, "train_model.py"], check=True)
-            st.success("Training complete! Model artifacts ready.")
+            st.success("Training finished. The model files are ready.")
         except subprocess.CalledProcessError as e:
-            st.error(f"Pipeline failed: {e}")
+            st.error(f"Model training failed: {e}")
 
-# Call the function once at startup
 run_pipeline()
 
-# --- APP CONTINUES NORMALLY ---
-# (Your existing app code follows...)
-
-# ==============================================================================
-# app.py - DATAQUEST 2026 INTERACTIVE SCORING ENGINE & EDA PLATFORM
-# ==============================================================================
+# DataQuest 2026 credit-risk app
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -137,9 +131,13 @@ with st.sidebar:
     st.title("DataQuest 2026")
     st.markdown("### Interpretable Credit Risk Model")
     st.markdown("---")
+    st.caption(
+        "Uses the simulated FNB DataQuest 2026 applicant dataset, not real "
+        "FNB customer records."
+    )
 
     page = st.sidebar.radio(
-        "Select Component:",
+        "Choose a page:",
         [
             "1. Research Section",
             "2. Interactive EDA Tool (Task 1)",
@@ -147,21 +145,24 @@ with st.sidebar:
         ]
     )
     st.markdown("---")
-    st.caption("Retail Credit Analytics Team | May 2026")
+    st.caption("Themba Mavimbela | FNB DataQuest 2026")
 
 
 # ==============================================================================
 # PAGE 1: RESEARCH & CREDIT MODELING CONCEPTS
 # ==============================================================================
 if page == "1. Research Section":
-    st.title("Core Credit Risk and Generalized Linear Models Research")
-    st.markdown("This section documents the foundational statistical learning and credit scoring concepts driving our model development architecture to satisfy regulatory transparency criteria.")
+    st.title("Credit risk modelling: the key ideas")
+    st.markdown(
+        "Here I explain why I used logistic regression, how it differs from "
+        "more flexible models, and what the main credit-risk metrics tell us."
+    )
     st.markdown("---")
     
     # Create Sub-Tabs within the Research Section
     res_tab1, res_tab2, res_tab3, res_tab4, res_tab5, res_tab6 = st.tabs([
         "GLM vs. Non-Linear Classifiers", 
-        "Interpretability-Complexity Trade-off",
+        "Interpretability vs. Flexibility",
         "Bias-Variance and Overfitting",
         "WoE and Information Value (IV)", 
         "Key Performance Metrics",
@@ -178,49 +179,47 @@ if page == "1. Research Section":
         with col1:
             st.subheader("Generalised Linear Models (GLMs)")
             st.markdown(r"""
-            Logistic regression is the primary example of a GLM for binary classification. It models the probability $p(X) = \Pr(Y = 1 \mid X)$ that an observation belongs to a particular class (e.g., Default). The logistic function ensures outputs are always bounded between 0 and 1, solving the problem faced by linear regression which can predict probabilities below 0 or above 1.
+            Logistic regression is a Generalised Linear Model (GLM) for a binary outcome. Here, $p(X) = \Pr(Y = 1 \mid X)$ is the probability of default. The logistic function keeps that probability between 0 and 1, unlike a straight-line model.
             
             **The Logistic Function (produces an S-shaped curve):**
             """)
             st.latex(r"p(X) = \frac{e^{\beta_0 + \beta_1 X}}{1 + e^{\beta_0 + \beta_1 X}}")
             st.markdown(r"""
-            The model transforms this probability using the **logit (log odds) function**, making the relationship linear in the predictors:
+            The model uses the **logit (log odds)** to express the relationship between the predictors and the outcome:
             """)
             st.latex(r"\ln\left( \frac{p(X)}{1 - p(X)} \right) = \beta_0 + \beta_1 X")
             st.markdown(r"""
-            The left-hand side is called the **log odds** or **logit**. Increasing $X$ by one unit changes the log odds by $\beta_1$, or equivalently multiplies the odds by $e^{\beta_1}$. The odds are defined as:
+            A one-unit increase in $X$ changes the log odds by $\beta_1$ and multiplies the odds by $e^{\beta_1}$. Odds are defined as:
             """)
             st.latex(r"\text{Odds} = \frac{p(X)}{1 - p(X)}")
             st.markdown(r"""
-            Odds can take any value between $0$ and $\infty$. Values close to 0 indicate a very low probability of the default event, while values close to $\infty$ indicate a very high probability.
+            Odds range from 0 upwards. Small odds mean default is less likely; large odds mean it is more likely.
             
-            **Estimation:** GLMs use Maximum Likelihood Estimation (MLE). The likelihood function is defined as:
+            **How it is fitted:** Logistic regression uses Maximum Likelihood Estimation (MLE). For a binary outcome, the likelihood is:
             """)
             st.latex(r"\ell(\beta_0, \beta_1) = \prod_{i: y_i=1} p(x_i) \times \prod_{i': y_{i'}=0} (1 - p(x_{i'}))")
             st.markdown(r"""
-            The estimates $\hat{\beta}_0$ and $\hat{\beta}_1$ are chosen to maximise this function, making the observed outcomes most probable. This is fundamentally different from linear regression, which uses least squares.
+            The fitted coefficients are the values that make the observed outcomes most likely under the model.
             
-            **Characteristics of GLMs:**
-            * Assume a specific linear relationship between the transformed response (log odds) and features.
-            * Parametric structure with a fixed parameter space.
-            * Coefficients have direct, interpretable meanings as changes in log odds.
-            * Limited flexibility but highly transparent for compliance purposes.
+            **What this means in practice:**
+            * The log odds are a linear combination of the model inputs.
+            * Each coefficient can be inspected and explained.
+            * The model is less flexible than a tree or neural network, so feature design matters.
             """)
 
         with col2:
             st.subheader("Non-Linear Models")
             st.markdown(r"""
-            Methods such as Support Vector Machines (with non-linear kernels), Bagging, Boosting, Decision Trees, and Deep Learning are non-linear classifiers.
+            Decision trees, boosted models, non-linear support-vector machines, and neural networks can learn more complex patterns than logistic regression.
             
-            **Key Characteristics:**
-            * Can model complex, non-linear decision boundaries without assuming a specific functional form.
-            * Highly flexible and can capture intricate, deep feature-to-feature interactions automatically.
-            * Require intensive regularization and careful validation tuning to avoid overfitting (fitting to noise rather than signal).
-            * Often achieve higher predictive accuracy but at the direct cost of structural transparency and interpretability.
+            **In practice:**
+            * They can capture non-linear patterns and interactions.
+            * Their extra flexibility can help prediction, but can also make them harder to explain and easier to overfit.
+            * Good validation is still needed; a more complex model is not automatically a better choice.
             """)
             
             # Summary Table Comparison
-            st.markdown("### Comparison Table")
+            st.markdown("### At a glance")
             diff_matrix = {
                 "Aspect": ["Decision Boundary", "Functional Form", "Parameters", "Overfitting Risk", "Interpretability"],
                 "GLM (Logistic Regression)": ["Linear in log-odds space", "Assumed (S-curve)", "Small number, interpretable", "Low", "High"],
@@ -250,7 +249,7 @@ if page == "1. Research Section":
             text="Method",
             color="Category",
             labels={"Flexibility": "Flexibility (Model Complexity) →", "Interpretability": "← Interpretability"},
-            title="The Trade-off Between Flexibility and Interpretability (Reference from ISLR (Introduction to statistical learning))",
+            title="Flexibility and interpretability (illustrative comparison)",
             color_discrete_sequence=["#2980b9", "#16a085", "#e67e22", "#c0392b"]
         )
         
@@ -268,11 +267,8 @@ if page == "1. Research Section":
         st.plotly_chart(fig_isl, width="stretch")
         
         st.markdown(r"""
-        ### Findings 
-        A fundamental trade-off exists between model interpretability and flexibility (complexity). As the flexibility of a mathematical method increases, its semantic interpretability generally decreases. *[Reference Framework: An Introduction to Statistical Learning (ISLR)]*
-        
-        * **Why Choose Less Flexible Models?** If the primary analytical goal is **inference** (understanding clear relationships between financial risk variables), restrictive models are much more interpretable. For example, in logistic regression, the coefficient $\beta_1$ directly tells us how a one-unit change in $X$ affects the log odds of the outcome. This transparency makes it easy to understand, verify, and explain the model's exact behavior to risk managers, internal credit committees, and banking regulators.
-        * **Why Choose More Flexible Models?** If the goal is purely prediction and interpretability is not a business priority, more flexible models may achieve higher cross-validated accuracy. However, surprisingly, less flexible methods can sometimes predict better on unseen test holdouts due to reasons explored in the next section (the Bias-Variance Trade-off).
+        ### What I take from this
+        The chart is a rough illustration, not a result measured from this dataset. In general, added flexibility can make a model harder to explain. I used logistic regression because the project requires an interpretable model, and its coefficients let me describe how each fitted input relates to the log odds of default. That does not remove the need to check the data, assumptions, and model performance.
         """)
 
     # --------------------------------------------------------------------------
@@ -294,14 +290,14 @@ if page == "1. Research Section":
         fig_bv.add_vline(x=4.2, line_dash="dot", line_color="grey")
         fig_bv.add_annotation(
             x=4.2, y=max(test_error),
-            text="Optimal Flexibility Point",
+            text="Illustrative minimum",
             showarrow=False,
             yshift=10,
             font=dict(size=12)
         )
         
         fig_bv.update_layout(
-            title="The Typical U-shape Observed in Test MSE Curves",
+            title="An illustration of the bias-variance trade-off",
             xaxis_title="Model Flexibility (Complexity) →",
             yaxis_title="Mean Squared Error (MSE) / Loss →",
             xaxis=dict(showticklabels=False),
@@ -313,23 +309,16 @@ if page == "1. Research Section":
         st.plotly_chart(fig_bv, width="stretch")
         
         st.markdown(r"""
-        ### Mathematical Decomposition of Test Error
-        The expected test Mean Squared Error ($MSE$) for a given unseen observation $x_0$ can always be mathematically decomposed into the sum of three fundamental quantities *[Source: ISLR Chapter 2.2]*:
+        ### Why validation matters
+        This illustration shows the bias-variance idea for squared-error prediction; the curves are not calculated from this credit dataset. A model that is too simple can miss useful patterns, while one that is too flexible can learn noise. Validation helps check how well a fitted model carries over to unseen applicants. *[Reference: An Introduction to Statistical Learning, Chapter 2.2]*
         """)
         
         st.latex(r"E\left( y_0 - \hat{f}(x_0) \right)^2 = \text{Var}\left(\hat{f}(x_0)\right) + \left[\text{Bias}\left(\hat{f}(x_0)\right)\right]^2 + \text{Var}(\epsilon)")
         
         st.markdown(r"""
-        Where:
-        * $\text{Var}\left(\hat{f}(x_0)\right)$ represents the **Variance**: The amount by which our model estimate $\hat{f}$ would change if it were estimated using a completely different training dataset. Highly flexible models exhibit high variance; minor changes in data result in drastically altered models.
-        * $\left[\text{Bias}\left(\hat{f}(x_0)\right)\right]^2$ represents the **Bias**: The systematic error introduced by approximating a complex, real-world function using a simplified statistical model (e.g., assuming a strictly linear relationship in logistic regression when the underlying relationship is non-linear).
-        * $\text{Var}(\epsilon)$ represents the **Irreducible Error**: The inherent variance associated with unobserved noise in the data generating process. This serves as an absolute lower bound that no model can ever beat.
-        
-        ### Underfitting vs. Overfitting
-        To minimize the expected test error, we must select an optimal modeling method that simultaneously achieves **low variance** and **low bias**. 
-        
-        * **Underfitting (Low Flexibility, High Bias):** Restrictive parametric models (like baseline linear classifiers) are highly stable across different datasets (low variance) but lack the mathematical freedom to capture real relationships, leading to high bias. 
-        * **Overfitting (High Flexibility, High Variance):** When a model is too flexible, it aggressively chases every single training point. It minimizes training error effectively but starts fitting to random noise rather than the true underlying distribution. When evaluated on unseen test data, its performance drops drastically, leading to a surge in the **U-shaped Test MSE curve**.
+        In the equation, **variance** describes how much the fitted model would change with a different training sample; **bias** is error from a model that is too simple; and $\text{Var}(\epsilon)$ is noise that the model cannot explain.
+
+        A model can underfit if it misses real structure, or overfit if it follows noise in the training data. The aim is not to pick the most complex model, but to check how well it works on data it did not fit.
         """)
 
     # --------------------------------------------------------------------------
@@ -338,10 +327,10 @@ if page == "1. Research Section":
     with res_tab4:
         st.header("4. Weights of Evidence (WoE) & Information Value (IV)")
         st.markdown(r"""
-        These are essential preprocessing techniques used in standard industrial credit scorecard development. They transform categorical or binned continuous variables to perfectly align with logistic regression assumptions while capturing non-linear relationships. *[Methodology Source: UCAnalytics Credit Risk Case Framework]*
+        WoE and IV are common credit-scoring summaries. They can help compare risk across categories or numeric bins. I use them here to explore the data; they are not fitted as model encodings. *[Methodology reference: UCAnalytics Credit Risk Case Framework]*
         
         ### Weight of Evidence (WoE)
-        WoE measures the predictive strength of an independent predictor for a given group (coarse class). It directly compares the distribution of good outcomes to bad outcomes within that specific bin.
+        WoE compares each bin's share of non-defaults with its share of defaults. It is a descriptive measure, and its meaning depends on how the bins are made.
         """)
         
         st.latex(r"WoE_i = \ln\left( \frac{\text{Distribution Good}_i}{\text{Distribution Bad}_i} \right)")
@@ -352,22 +341,27 @@ if page == "1. Research Section":
         * $\text{Distribution Bad}_i = \frac{\text{Number of Bad outcomes in Group } i}{\text{Total Bad outcomes in dataset}}$
         
         **Properties of WoE:**
-        * **Positive WoE**: Indicates a higher proportion of goods than bads (lower credit risk cohort).
-        * **Negative WoE**: Indicates a higher proportion of bads than goods (higher credit risk cohort).
-        * **WoE = 0**: Means the group has the exact same proportion as the overall population.
+        * **Positive WoE**: The bin has a higher share of non-defaults than defaults.
+        * **Negative WoE**: The bin has a higher share of defaults than non-defaults.
+        * **WoE near 0**: The two class shares in the bin are similar.
         
         ### Information Value (IV)
-        IV quantifies the overall predictive power of a variable for distinguishing between two outcome classes. It is calculated by summing the weighted WoE across all binned groups:
+        IV combines the WoE contributions across bins to summarize how strongly one feature separates the two classes on its own:
         """)
         
         st.latex(r"IV = \sum_{i=1}^{k} \left( \text{Distribution Good}_i - \text{Distribution Bad}_i \right) \times WoE_i")
         
-        st.markdown("### Rule of Thumb for Variable Selection using IV")
+        st.markdown("### Common IV guidelines (use with care)")
         iv_matrix = {
             "IV Range": ["< 0.02", "0.02 to 0.10", "0.10 to 0.30", "0.30 to 0.50", "> 0.50"],
             "Predictive Power": ["Useless for prediction", "Weak predictor", "Medium predictor", "Strong predictor", "Suspicious / Too Good to be True (Possible Data Leakage)"]
         }
         st.table(pd.DataFrame(iv_matrix))
+        st.caption(
+            "These are rough guidelines, not feature-selection rules. A high "
+            "IV can be a warning to check for leakage. In this project, IV is "
+            "used for EDA only."
+        )
 
     # --------------------------------------------------------------------------
     # SUB-TAB 5: PERFORMANCE METRICS
@@ -375,61 +369,61 @@ if page == "1. Research Section":
     with res_tab5:
         st.header("5. Key Performance Metrics for Credit Classification")
         st.markdown("""
-        Credit scoring classification models must be evaluated using metrics that look beyond simple accuracy due to the highly imbalanced nature of real-world loan books (where defaults are typically rare events).
+        No single metric tells the whole story. I look at ranking quality and at what happens when a specific cutoff is used.
         """)
         st.markdown("---")
         
         m_col1, m_col2 = st.columns(2)
         with m_col1:
-            st.subheader("Global Discrimination Metrics")
+            st.subheader("Ranking metrics")
             
             st.markdown(r"#### **Accuracy**")
             st.latex(r"\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}")
             st.markdown("""
             * **What it measures:** The proportion of total predictions (both defaults and non-defaults) that the model identified correctly.
-            * **Why it is used:** It provides a basic, intuitive snapshot of performance. However, in credit risk applications, it is **highly misleading** because loan books are heavily imbalanced (e.g., a 2% default rate means a naive model that predicts 'No Default' for everyone achieves 98% accuracy while failing completely as a risk management tool).
+            * **Why it matters here:** It is easy to understand, but can hide missed defaults. In this dataset, predicting non-default for everyone would still be about 84.5% accurate while catching no defaults.
             """)
             
             st.markdown(r"#### **AUC (Area Under the ROC Curve)**")
             st.latex(r"\text{AUC} = \int_{0}^{1} \text{TPR}(\text{FPR}) \, d(\text{FPR})")
             st.markdown("""
-            * **What it measures:** The probability that a randomly chosen default case will be assigned a higher risk probability by the model than a randomly chosen non-default case.
-            * **Why it is used:** It measures the model's fundamental sorting ability across all potential decision thresholds. It remains entirely unaffected by class imbalance, making it the industry benchmark for comparing model rank-ordering power.
+            * **What it measures:** How often a randomly selected default receives a higher risk score than a randomly selected non-default.
+            * **Why it is used:** It summarizes ranking across all cutoffs. It does not show whether probabilities are well calibrated or which cutoff makes sense for a business decision.
             """)
             
             st.markdown(r"#### **Gini Coefficient**")
             st.latex(r"\text{Gini} = 2 \times \text{AUC} - 1")
             st.markdown("""
-            * **What it measures:** The mathematical area between the model's ROC curve and a random guessing baseline, standardized against a perfect model's capacity.
-            * **Why it is used:** This is a legacy convention widely demanded by banking executives and internal regulators. It normalizes discrimination quality onto a transparent scale where 0 represents useless random guessing and 1 represents absolute separation.
+            * **What it measures:** A rescaled version of AUC: $2 \times AUC - 1$.
+            * **Why it is used:** It expresses ranking quality on a scale where 0 is random ranking and 1 is perfect ranking.
             """)
 
         with m_col2:
-            st.subheader("Cost and Threshold Metrics")
+            st.subheader("Metrics at a chosen cutoff")
             
             st.markdown(r"#### **Precision**")
             st.latex(r"\text{Precision} = \frac{TP}{TP + FP}")
             st.markdown("""
-            * **What it measures:** Out of all applications flagged or rejected as defaults by the model, the exact proportion that truly would have defaulted.
-            * **Why it is used:** It gauges the efficiency of your credit approval filters. Low precision indicates that your model is generating high false-alarm rates, leading to conservative lending, alienation of creditworthy applicants, and lost interest revenue.
+            * **What it measures:** Of the applicants flagged by the model, the share who defaulted in the labelled test data.
+            * **Why it is used:** It helps show how many flags were correct. A lower value means more non-defaults were flagged too.
             """)
             
             st.markdown(r"#### **Recall (Sensitivity)**")
             st.latex(r"\text{Recall} = \frac{TP}{TP + FN}")
             st.markdown("""
-            * **What it measures:** The proportion of actual defaulters that the model successfully catches and flags out of the entire pool of bad debt accounts.
-            * **Why it is used:** It directly reflects capital protection. In commercial credit portfolios, a false negative (failing to identify a borrower who defaults) is exponentially more expensive than a false positive. High recall directly minimizes catastrophic bad debt write-offs.
+            * **What it measures:** Of the applicants who defaulted, the share the model flagged.
+            * **Why it is used:** It shows how many defaults were caught at the chosen cutoff. Raising recall can also mean flagging more applicants who would not default.
             """)
             
             st.markdown(r"#### **F1 Score**")
             st.latex(r"F_1 = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}")
             st.markdown("""
-            * **What it measures:** The harmonic mean balancing both precision and recall into a singular, unified optimization number.
-            * **Why it is used:** It evaluates how well a model optimizes the fundamental operational compromise in retail banking: maximizing lending volume (precision) while minimizing bad debt charges (recall).
+            * **What it measures:** The harmonic mean of precision and recall.
+            * **Why it is used:** It gives one summary of those two metrics, but it does not account for the different costs of each kind of error.
             """)
 
     with res_tab6:
-        st.header("6. Features Requiring Regulatory and Fairness Review")
+        st.header("6. Features to review before real-world use")
         st.warning(
             "The dataset is simulated and not tied to a jurisdiction. These are "
             "review triggers, not a conclusion that a feature is unlawful."
@@ -443,14 +437,13 @@ if page == "1. Research Section":
         * **Email-domain type** and **phone verification** may reflect access,
           income, or digital-inclusion differences rather than creditworthiness.
 
-        Before operational use, review the legal basis and legitimate purpose for
-        each feature, measure outcomes across relevant groups, document any
-        exclusions or mitigations, and retain human oversight. Predictive
-        association in this simulated dataset is not evidence of causation or
-        fairness.
+        Before using a model like this in practice, I would check the legal basis
+        and purpose for each feature, measure outcomes across relevant groups,
+        document any changes, and keep human oversight. Associations in this
+        simulated dataset do not show causation or fairness.
         """)
 # ==============================================================================
-# PAGE 2: ADVANCED INTERACTIVE EDA TOOL (FULL FIXED VERSION)
+# PAGE 2: EXPLORATORY DATA ANALYSIS
 # ==============================================================================
 
 elif "2. Interactive EDA Tool" in page:
@@ -473,19 +466,16 @@ elif "2. Interactive EDA Tool" in page:
     # PAGE TITLE
     # ==========================================================================
 
-    st.title("Advanced Interactive Exploratory Data Analysis Dashboard")
+    st.title("Explore the FNB DataQuest training data")
+    st.caption(
+        "This is simulated competition data, not real FNB customer records."
+    )
 
     st.markdown("""
-    This interactive EDA environment supports:
-
-    - Data quality inspection
-    - Missing value diagnostics
-    - Numerical distribution profiling
-    - Category analysis
-    - Feature interaction analysis
-    - Correlation exploration
-    - Target relationship analysis
-    - Outlier inspection
+    I use this page to check the data before modelling. Choose a segment, look
+    at individual features, and compare pairs of features. The charts can use a
+    reproducible sample to stay responsive; the data-quality counts and WoE/IV
+    summaries use the full selected group.
     """)
 
     st.markdown("---")
@@ -545,7 +535,7 @@ elif "2. Interactive EDA Tool" in page:
 
     quality_df = target_src.copy()
     pipeline_active = st.checkbox(
-        "Prepare EDA view (normalize categories only)",
+        "Standardize category labels for charts",
         value=True
     )
 
@@ -595,7 +585,7 @@ elif "2. Interactive EDA Tool" in page:
         target_filter = st.selectbox(
             "Applicant segment",
             ["All applicants", "Non-defaults only", "Defaults only"],
-            help="Filter the EDA views to compare default and non-default applicants.",
+            help="Choose which applicants to include in the EDA views.",
         )
         if target_filter == "Non-defaults only":
             analysis_df = analysis_df[analysis_df["default_flag"] == 0].copy()
@@ -703,7 +693,7 @@ elif "2. Interactive EDA Tool" in page:
 
     with tab_quality:
 
-        st.subheader("Dataset Diagnostics")
+        st.subheader("Check the dataset")
 
         source_quality = summarize_applicant_data_quality(df_train)
         c1, c2, c3, c4 = st.columns(4)
@@ -724,7 +714,7 @@ elif "2. Interactive EDA Tool" in page:
         )
 
         c4.metric(
-            "Extra rows from repeated IDs",
+            "Rows beyond unique applicants",
             f"{source_quality['repeated_applicant_rows']:,}"
         )
 
@@ -760,7 +750,7 @@ elif "2. Interactive EDA Tool" in page:
                 },
             ]
         )
-        st.markdown("#### Source-level integrity checks")
+        st.markdown("#### Checks across the supplied files")
         st.dataframe(
             integrity_checks,
             hide_index=True,
@@ -789,7 +779,7 @@ elif "2. Interactive EDA Tool" in page:
             "Unique values": quality_df.nunique(dropna=True),
         }).sort_values(["Missing (%)", "Unique values"], ascending=[False, True])
 
-        st.markdown("#### Column-level quality summary")
+        st.markdown("#### Missing values and unique values by column")
         st.dataframe(quality_summary, width="stretch")
 
         if target_col:
@@ -881,11 +871,11 @@ elif "2. Interactive EDA Tool" in page:
     with tab_uni:
 
         st.subheader(
-            "Single Feature Distribution Profiling"
+            "Explore one feature"
         )
 
         selected_feature = st.selectbox(
-            "Select Feature to Profile",
+            "Choose a feature",
             all_features,
             key="uni_select"
         )
@@ -1061,14 +1051,13 @@ elif "2. Interactive EDA Tool" in page:
     with tab_bi:
 
         st.subheader(
-            "Feature Interaction & Relationship Analysis"
+            "Compare two features"
         )
 
         st.markdown("""
-        This section dynamically adapts to:
-        - Numerical vs Numerical
-        - Numerical vs Categorical
-        - Categorical vs Categorical
+        The charts change to suit the types of features you select. Use them to
+        look for patterns; a relationship in this dataset does not show that
+        one feature causes another.
         """)
 
         # ==============================================================
@@ -1101,7 +1090,7 @@ elif "2. Interactive EDA Tool" in page:
         if x_var == y_var:
 
             st.warning(
-                "Please select two different variables."
+                "Choose two different features to compare."
             )
 
         else:
@@ -1429,7 +1418,7 @@ elif "2. Interactive EDA Tool" in page:
     st.markdown("---")
 
     st.subheader(
-        "Global Numerical Correlation Matrix"
+        "Correlation between numeric features"
     )
 
     corr_matrix = (
@@ -1449,11 +1438,12 @@ elif "2. Interactive EDA Tool" in page:
         width="stretch"
     )
 elif page == "3. Model Evaluation (Task 2)":
-    st.title("Credit Risk Model Evaluation & Challenger Diagnostics")
+    st.title("Model evaluation")
     st.markdown("""
-    This assessment suite evaluates the fitted Logistic Regression pipeline on the
-    held-out test data. Adjust the cutoff to explore the trade-off between catching
-    defaults and incorrectly flagging non-default applicants.
+    I score the labelled test applicants with the fitted logistic-regression
+    pipeline. Move the cutoff to see how the number of flagged applicants and
+    the threshold-based metrics change. The fitted model and its probabilities
+    stay the same.
     """)
     st.markdown("---")
 
@@ -1463,7 +1453,7 @@ elif page == "3. Model Evaluation (Task 2)":
         target_col = "default_flag"
         
         if target_col not in test_df.columns:
-            st.error(f"Target column '{target_col}' missing from your test.csv file framework.")
+            st.error(f"The test.csv file is missing the required '{target_col}' column.")
         else:
             y_eval = test_df[target_col].astype(int).to_numpy()
             X_eval = test_df.drop(columns=[target_col])
@@ -1494,21 +1484,21 @@ elif page == "3. Model Evaluation (Task 2)":
             # ==========================================
             # Info on the link of credit score with threshold
             # ==========================================
-            st.subheader("Decision Threshold & Model Performance")
+            st.subheader("Model results at this cutoff")
             
             st.info(
-                f"At a **{threshold:.2f}** cutoff, applicants with a predicted default "
-                "probability at or above the cutoff are flagged. Adjust the slider to "
-                "see how the operating point and classification metrics respond. "
-                "AUC and Gini describe ranking quality and do not change with the cutoff."
+                "Applicants with a predicted default probability at or above "
+                f"{threshold:.2f} are flagged. Move the slider to explore a "
+                "different operating point. AUC and Gini describe ranking and "
+                "do not change with the cutoff."
             )
             
             col1, col2, col3 = st.columns(3)
             col1.metric(label="Core Logistic Regression AUC", value=f"{eval_auc:.4f}")
             col2.metric(label="Gini Coefficient", value=f"{gini_coeff:.4f}")
-            col3.metric(label="Target Baseline Requirement", value="0.6800", delta=f"{eval_auc - 0.6800:.4f}")
+            col3.metric(label="Reference baseline AUC", value="0.6800", delta=f"{eval_auc - 0.6800:.4f}")
             
-            # Performance Metrics Expander Table
+            # Metrics that depend on the selected cutoff.
             with st.expander(f"Metrics at selected threshold ({threshold:.2f})", expanded=True):
                 m_col1, m_col2, m_col3, m_col4 = st.columns(4)
                 m_col1.metric("Model Accuracy", f"{acc:.2%}")
@@ -1556,11 +1546,11 @@ elif page == "3. Model Evaluation (Task 2)":
                     }
                 )
             policy_curve = pd.DataFrame(policy_rows)
-            st.subheader("Approval volume vs. observed portfolio risk")
+            st.subheader("Approval volume and observed risk")
             st.caption(
-                "Applicants below the cutoff are treated as approved. This curve "
-                "shows the test-set default rate among that group; it is not a "
-                "profitability estimate or an approval recommendation."
+                "Applicants below the cutoff are counted as approved. This "
+                "shows the observed test-set default rate for that group; it "
+                "does not estimate profit or recommend an approval policy."
             )
             fig_policy = go.Figure()
             fig_policy.add_trace(
@@ -1606,7 +1596,7 @@ elif page == "3. Model Evaluation (Task 2)":
             # ==========================================
             # PILLAR 2: SCORECARD VISUAL DIAGNOSTICS
             # ==========================================
-            st.subheader("Core Scorecard Visual Diagnostics")
+            st.subheader("How the model separates risk")
             chart_col1, chart_col2 = st.columns(2)
 
             with chart_col1:
@@ -1648,15 +1638,17 @@ elif page == "3. Model Evaluation (Task 2)":
             st.markdown("---")
 
             # ==========================================
-            # PILLAR 3: CHALLENGER MODEL COMPARISON(with lightGBM)
+            # Optional challenger comparison; logistic regression remains the
+            # final model for this project.
             # ==========================================
-            st.subheader("Challenger Model Comparison Playground")
+            st.subheader("Optional challenger: LightGBM")
             st.markdown("""
-            Evaluating our explainable Logistic Regression scorecard against an advanced non-linear **LightGBM Classifier** to quantify performance limits on imbalanced default targets.
+            LightGBM is included only as a non-linear comparison. It is not the
+            final model; the project model remains logistic regression.
             """)
             
             try:
-                st.info("Challenger predictions are cached while you adjust the decision threshold.")
+                st.info("LightGBM scores are cached while you explore the cutoff.")
                 
                 # The challenger uses the same fitted feature transforms as the
                 # logistic model, learned exclusively from the training set.
@@ -1705,8 +1697,8 @@ elif page == "3. Model Evaluation (Task 2)":
                 
             except ImportError as challenger_error:
                 st.info(
-                    "The optional LightGBM challenger is unavailable in this "
-                    f"environment; logistic-regression results are unaffected. ({challenger_error})"
+                    "LightGBM is optional and is not installed here. The "
+                    f"logistic-regression results are still available. ({challenger_error})"
                 )
 
             st.markdown("---")
@@ -1714,8 +1706,11 @@ elif page == "3. Model Evaluation (Task 2)":
             # ==========================================
             # PILLAR 4: RISK SEPARATION PROFILE
             # ==========================================
-            st.subheader("Probability Separation Profile (Good vs. Bad)")
-            st.markdown("Tracks how effectively the scorecard assigns higher default probabilities to actual defaults compared to non-defaulting accounts.")
+            st.subheader("Predicted risk by observed outcome")
+            st.markdown(
+                "The chart compares predicted default probabilities for "
+                "applicants who did and did not default in the test data."
+            )
             
             fig_sep, ax_sep = plt.subplots(figsize=(10, 4))
             ax_sep.hist(probs[y_eval == 0], bins=40, alpha=0.6, label='Actual Non-Defaults (Good Borrowers)', color='g', density=True)
@@ -1730,6 +1725,6 @@ elif page == "3. Model Evaluation (Task 2)":
             st.pyplot(fig_sep)
 
     except FileNotFoundError as e:
-        st.error(f"Required model files missing from the working directory. Make sure you run your training script first. Details: {e}")
+        st.error(f"A required project file is missing. Check the data and model files, then run train_model.py. Details: {e}")
     except KeyError as e:
-        st.error(f"Pipeline mapping key mismatch error: {e}. Please clear Streamlit cache and restart.")
+        st.error(f"The saved model does not match the current input columns: {e}. Retrain the model and restart the app.")
